@@ -1,170 +1,128 @@
 # IndustrialGuard AI
 
-IndustrialGuard AI is a local predictive-maintenance dashboard and API built around the **AI4I 2020 synthetic benchmark dataset**. It demonstrates machine-failure classification, failure-mode classification, and anomaly scoring on benchmark-style input. It does not connect to physical machines, receive live IoT telemetry, or provide safety-certified predictions. Treat all results as demonstrations, not operational maintenance or safety advice.
+IndustrialGuard AI is a predictive-maintenance demonstration built around the **AI4I 2020 synthetic benchmark dataset**. It provides a web dashboard and API for machine-failure classification, failure-mode classification, and anomaly scoring. The dataset is synthetic, and this project does not connect to industrial hardware or receive live telemetry. Predictions are demonstrations, not operational or safety advice.
 
-## Architecture
+## Architecture and features
 
-- **Frontend:** React 19, Vite 8, React Router, Framer Motion, and Three.js/React Three Fiber for the visual digital-twin page. The frontend calls the API using `VITE_BACKEND_URL`.
-- **Backend:** Python FastAPI and Uvicorn, with SQLAlchemy and SQLite by default. The API serves predictions, database-backed dashboard data, dataset inspection, and model metadata.
-- **Persistence:** SQLAlchemy creates the tables at backend startup. The configured database stores equipment, dataset-import metadata, sensor readings, prediction history, anomaly events, and maintenance recommendations.
-- **Models and data:** Versioned scikit-learn/joblib pipelines and an XGBoost pipeline are under `backend/models/versions/`; the source CSV is under `data/raw/`.
+- **Frontend:** React 19, Vite 8, React Router, Framer Motion, and Three.js/React Three Fiber. The 3D machine view is a visualization, not a connected digital twin.
+- **Backend:** Python, FastAPI, and Uvicorn; SQLAlchemy persistence with SQLite by default.
+- **Models:** Versioned scikit-learn and XGBoost joblib pipelines, plus an Isolation Forest anomaly model.
+- **Dashboard:** Overview, equipment, failure prediction, failure-mode analysis, anomaly, maintenance recommendation, analytics, dataset/model, settings, and stored sensor-reading views.
+- **Dataset tools:** Backend CSV upload and inspection endpoints. The routed dataset/model screen shows model reports, artifacts, and import history; the separate `DatasetManagement.jsx` component is not routed and its upload control is a stub.
 
-The 3D machine is a frontend visualization, not a digital twin connected to a machine. The live-sensor page polls the readings endpoint, but this repository has no sensor simulator, telemetry connector, or application route that inserts sensor readings.
-
-## Features
-
-- Overview and database-backed equipment/dashboard summaries.
-- Interactive 3D machine visualization.
-- Failure predictions, independent predictions for five failure modes, and anomaly scoring.
-- Prediction history, anomaly-event, and maintenance-recommendation views.
-- Model/dataset reports and dataset validation endpoints.
-- A live-sensor page that refreshes stored readings every five seconds; it remains empty unless readings are populated outside the application.
-
-The routed Dataset & ML Models page displays the model report, artifacts, and import history. A separate `DatasetManagement.jsx` component has a stub upload control and is not connected to the app's routes, so there is no usable browser upload flow. The backend upload API exists independently.
+The live-sensor screen polls stored sensor readings every five seconds. The repository has no sensor simulator, telemetry connector, or application endpoint that creates those readings, so the screen has no live data source and may remain empty.
 
 ## Dataset and models
 
-The UCI [AI4I 2020 Predictive Maintenance Dataset](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset) is **synthetic**, not collected from physical industrial equipment. It contains the product type, temperatures, rotational speed, torque, tool wear, an overall machine-failure label, and five failure-mode labels (`TWF`, `HDF`, `PWF`, `OSF`, and `RNF`). The training and inference inputs use product type (`L`, `M`, or `H`) and the five numeric sensor-like features.
+The UCI [AI4I 2020 Predictive Maintenance Dataset](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset) is **synthetic**, not collected from physical industrial equipment. It contains product type, temperatures, rotational speed, torque, tool wear, an overall machine-failure label, and five failure-mode labels: `TWF`, `HDF`, `PWF`, `OSF`, and `RNF`.
 
-`data/raw/ai4i2020.csv` is the canonical training input. `data/raw/ai4i2020_dc6630cd.csv` is a byte-for-byte duplicate of that file; the training scripts use the canonical filename.
+`data/raw/ai4i2020.csv` is the canonical training input. `data/raw/ai4i2020_dc6630cd.csv` is a byte-identical duplicate; training scripts use the canonical file.
 
-The checked-in model version is `v2026.12.27`. It includes Logistic Regression, Random Forest, Gradient Boosting, and XGBoost overall-failure pipelines; one logistic-regression pipeline for each of the five failure modes; and an Isolation Forest anomaly pipeline. Inference selects the overall model using the rule in `backend/ml_registry.py`: highest PR-AUC among reported models with recall at least 0.6, with ROC-AUC as the tie-breaker. The currently checked-in report selects XGBoost. Risk labels are simple probability bands, not calibrated operational risk estimates; anomaly detection identifies deviations and does not establish that a failure has occurred.
+The checked-in model version is `v2026.12.27`: Logistic Regression, Random Forest, Gradient Boosting, and XGBoost overall-failure pipelines; one logistic-regression pipeline per failure mode; and an Isolation Forest anomaly pipeline. The API selects the overall model by highest reported PR-AUC among models with recall of at least 0.6, breaking ties by ROC-AUC. The checked-in report selects XGBoost. These benchmark results do not establish real-world performance. Risk labels are simple probability bands, not calibrated operational risk scores. An anomaly is a deviation from normal data, not a confirmed failure.
 
-Set `MODEL_VERSION` to choose the version folder used by the API. A configured version folder without its report falls back to legacy artifacts under `backend/models/`. If a failure-mode artifact is absent, the API currently returns class `0` with no probability for that mode; do not treat that fallback as a verified negative prediction.
+The API reads the version selected by `MODEL_VERSION` (default `v2026.12.27`). If that version folder or its report is unavailable, model lookup falls back to legacy artifacts under `backend/models/`. Each failure-mode prediction requires its own model: if one is missing, fails to load, or fails during inference, the affected request returns HTTP 503 with a structured error identifying the mode and reason. No class-0 substitute or prediction from another model is returned.
 
-To train a complete new model version, run from `backend` and set **`IG_MODEL_VERSION`** to a new, unused folder name (the existing version is protected from overwrite):
+To train a complete model version, run from `backend` and choose a new, unused `IG_MODEL_VERSION`; training refuses to overwrite a non-empty version folder:
 
-```bash
-# macOS/Linux
-IG_MODEL_VERSION=vNEXT python phase3_ml.py
-
-# Windows PowerShell
+```powershell
 $env:IG_MODEL_VERSION = "vNEXT"
 python phase3_ml.py
 ```
 
-The separate `train_anomaly_model.py` helper uses `MODEL_VERSION` from `backend/.env` and also refuses to overwrite existing artifacts.
+On macOS or Linux, set the environment variable with `export IG_MODEL_VERSION=vNEXT` before running `python phase3_ml.py`. The separate `train_anomaly_model.py` helper uses `MODEL_VERSION` from `backend/.env` and also refuses to overwrite existing artifacts.
 
-## Requirements
+## Requirements and local setup
 
 - Python 3.11 or newer.
-- Bun (the repository includes `bun.lock`) or a Node.js version supported by Vite 8.
-- Git, if cloning the repository.
+- Bun, or a Node.js version supported by Vite 8.
+- Git to clone the repository.
 
-## Local setup
-
-### Backend
-
-From the repository root:
+Create and install the backend environment from the repository root:
 
 ```powershell
 cd backend
 python -m venv .venv
-# Windows PowerShell
 .\.venv\Scripts\Activate.ps1
-# macOS/Linux instead: source .venv/bin/activate
 python -m pip install -r requirements.txt
-```
-
-The upload endpoint uses FastAPI's multipart form support, but **`python-multipart` is not listed in `backend/requirements.txt`**. Install it explicitly in a fresh environment before starting the API:
-
-```bash
-python -m pip install python-multipart
-```
-
-From the `backend` directory, copy `.env.example` to `.env` if you need to change backend settings:
-
-```bash
-cp .env.example .env
-```
-
-On Windows PowerShell, use `Copy-Item .env.example .env`. Start the API from the `backend` directory:
-
-```bash
+Copy-Item .env.example .env
 python main.py
 ```
 
-This development entry point listens on `127.0.0.1:8000`. The API's interactive documentation is at `http://127.0.0.1:8000/docs`.
+On macOS/Linux, activate with `source .venv/bin/activate` and copy the configuration with `cp .env.example .env`. Copying `.env.example` is optional when defaults are suitable. The API runs at `http://127.0.0.1:8000`; interactive API documentation is at `/docs`. `python-multipart` is pinned in `backend/requirements.txt` for the multipart dataset upload route.
 
-### Frontend
+In another terminal, start the frontend from the repository root:
 
-In another terminal, from the repository root:
-
-```bash
+```powershell
 cd frontend/industrialguard-frontend
 bun install
-```
-
-Copy `.env.example` to `.env` in that frontend directory if the API is not at the default URL. Then run:
-
-```bash
+Copy-Item .env.example .env
 bun run dev
 ```
 
-Vite serves the development app at `http://127.0.0.1:5173`. To make a production frontend bundle, run `bun run build`; use `bun run lint` for the frontend linter. `VITE_BACKEND_URL` is embedded at frontend build time, so set it before building for deployment.
+Vite serves the development frontend at `http://127.0.0.1:5173`. Frontend `.env` setup is optional when the API uses its default URL. Run `bun run lint` for linting and `bun run build` to create the production bundle in `dist/`. Set `VITE_BACKEND_URL` before building for deployment; Vite embeds it at build time.
 
-### Environment variables
+## Configuration
 
-| Variable | Location | Meaning |
+| Variable | Location | Purpose |
 |---|---|---|
-| `APP_NAME` | `backend/.env` | API application name; defaults to `IndustrialGuard AI`. |
-| `APP_VERSION` | `backend/.env` | API version string; defaults to `0.1.0`. |
-| `DATABASE_URL` | `backend/.env` | SQLAlchemy database URL; defaults to local SQLite at `./industrialguard.db` relative to the backend working directory. |
-| `CORS_ORIGINS` | `backend/.env` | Comma-separated allowed browser origins. The default includes local Vite development and preview origins. |
-| `MODEL_VERSION` | `backend/.env` | Model version folder loaded by the API and the standalone anomaly-training helper; defaults to `v2026.12.27`. |
-| `BACKEND_URL` | `backend/.env` | Declared in configuration, but not used by the current backend routes. Set the frontend URL with `VITE_BACKEND_URL` instead. |
-| `VITE_BACKEND_URL` | `frontend/industrialguard-frontend/.env` | Backend base URL used by frontend requests; defaults to `http://127.0.0.1:8000`. |
-| `IG_MODEL_VERSION` | Training process environment | Output version name used by `phase3_ml.py`; use a new name to avoid overwriting existing model artifacts. |
+| `APP_NAME` | `backend/.env` | API application name; default `IndustrialGuard AI`. |
+| `APP_VERSION` | `backend/.env` | API version; default `0.1.0`. |
+| `DATABASE_URL` | `backend/.env` | SQLAlchemy connection URL; defaults to `sqlite:///./industrialguard.db` relative to the backend working directory. |
+| `CORS_ORIGINS` | `backend/.env` | Comma-separated allowed browser origins. |
+| `MODEL_VERSION` | `backend/.env` | Model version used by the API and standalone anomaly-training helper; default `v2026.12.27`. |
+| `BACKEND_URL` | `backend/.env` | Declared backend setting; the frontend API base URL is configured with `VITE_BACKEND_URL`. |
+| `VITE_BACKEND_URL` | Frontend `.env` | API base URL; defaults to `http://127.0.0.1:8000`. |
+| `IG_MODEL_VERSION` | Training process | New output version folder for `phase3_ml.py`. |
 
-Keep `.env` files and database files out of version control.
+Do not commit `.env` files or local database files.
 
 ## API
 
-All routes are under `/api`; use `/docs` for the generated OpenAPI interface.
+All endpoints use the `/api` prefix. The running API's `/docs` page provides its OpenAPI schema.
 
 | Method and path | Purpose |
 |---|---|
-| `GET /api/health` | API and database health details. |
+| `GET /api/health` | Database-checked health; returns HTTP 503 when the database check fails. |
 | `GET /api/system/info` | Application and module information. |
-| `GET /api/equipment` | List stored equipment. |
-| `GET /api/dashboard/summary` | Database-derived equipment, anomaly, and prediction counts. |
-| `POST /api/predictions/failure` | Overall failure prediction; records history/recommendations when an existing `equipment_id` is supplied. |
-| `POST /api/predictions/failure-modes` | Independent predictions for `TWF`, `HDF`, `PWF`, `OSF`, and `RNF`. |
-| `POST /api/predictions/anomaly` | Isolation Forest anomaly score; records an event when an existing `equipment_id` is supplied. |
-| `POST /api/predictions/combined` | Overall, mode, and anomaly results in one response. |
-| `GET /api/predictions/history` | Stored prediction history; accepts optional `equipment_id` and `limit`. |
-| `GET /api/sensor-readings` | Stored readings; accepts optional `equipment_id` and `limit`. No current application endpoint creates these readings. |
-| `GET /api/anomalies` | Stored anomaly events; accepts optional `equipment_id` and `limit`. |
-| `GET /api/maintenance-recommendations` | Stored recommendations; accepts optional `equipment_id` and `limit`. |
-| `GET /api/ml/overview` | Active model report, discovered artifacts, and imported-dataset metadata. |
+| `GET /api/equipment` | List equipment rows. |
+| `GET /api/dashboard/summary` | Database-backed equipment, anomaly, and prediction counts. |
+| `POST /api/predictions/failure` | Overall failure prediction; saves history and may create a recommendation when an existing equipment ID is supplied. |
+| `POST /api/predictions/failure-modes` | Independent predictions for the five failure modes; unavailable required models produce structured HTTP 503 errors. |
+| `POST /api/predictions/anomaly` | Isolation Forest anomaly score; saves an event when an existing equipment ID is supplied. |
+| `POST /api/predictions/combined` | Combined overall, failure-mode, and anomaly assessment. |
+| `GET /api/predictions/history` | Prediction history; optional `equipment_id` and `limit`. |
+| `GET /api/sensor-readings` | Stored readings; optional `equipment_id` and `limit`. No application route currently populates readings. |
+| `GET /api/anomalies` | Stored anomaly events; optional `equipment_id` and `limit`. |
+| `GET /api/maintenance-recommendations` | Stored recommendations; optional `equipment_id` and `limit`. |
+| `GET /api/ml/overview` | Active model report, discovered artifacts, and dataset-import metadata. |
 | `GET /api/dataset/records` | Dataset-import records. |
-| `POST /api/dataset/upload` | Multipart CSV upload with the AI4I schema; requires `python-multipart`. |
-| `GET /api/dataset/status/{record_id}` | Imported dataset metadata. |
+| `POST /api/dataset/upload` | Multipart CSV upload using the AI4I schema. |
+| `GET /api/dataset/status/{record_id}` | Dataset-import metadata. |
 | `GET /api/dataset/summary/{record_id}` | Imported dataset dimensions and missing-value count. |
 | `GET /api/dataset/validation/{record_id}` | Required-column, duplicate-row, and infinite-value checks. |
-| `GET /api/dataset/failure-distribution/{record_id}` | Overall and per-mode failure counts. |
+| `GET /api/dataset/failure-distribution/{record_id}` | Overall and failure-mode counts. |
 
-Prediction JSON fields are `air_temperature`, `process_temperature`, `rotational_speed`, `torque`, and `tool_wear`; `product_type` accepts `L`, `M`, or `H`. `equipment_id` is optional, but when supplied it must refer to an equipment row already in the database. This repository does not include an API for creating equipment.
+Prediction requests accept `air_temperature`, `process_temperature`, `rotational_speed`, `torque`, and `tool_wear`, plus `product_type` (`L`, `M`, or `H`). `equipment_id` is optional, but must refer to an existing equipment row when provided. There is no API endpoint for creating equipment.
 
-## Tests
+## Testing
 
-Run backend tests from the repository root:
+Run the backend test suite from the repository root:
 
-```bash
+```powershell
 cd backend
 python -m pytest -q
 ```
 
-Frontend checks are `bun run lint` and `bun run build` from `frontend/industrialguard-frontend`.
+Run frontend checks from `frontend/industrialguard-frontend` with `bun run lint` and `bun run build`.
 
 ## Deployment and readiness
 
-There are no container, infrastructure, or CI deployment manifests in this repository. For a network-accessible backend deployment, run Uvicorn from `backend` behind an appropriately configured HTTPS reverse proxy, for example:
+The repository does not include container, infrastructure, or CI deployment manifests. For a deployment, run the backend behind an HTTPS reverse proxy and serve the built frontend from a static web server. For example, start Uvicorn from `backend` with:
 
-```bash
+```powershell
 uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
-Build the frontend with the deployed API URL set as `VITE_BACKEND_URL`, then serve the generated `dist/` directory using a static web server. Configure `CORS_ORIGINS` for the actual frontend origin and configure a persistent `DATABASE_URL` and model artifacts for the target environment.
+Set `VITE_BACKEND_URL` before building the frontend, configure `CORS_ORIGINS` for the deployed frontend origin, and provide a persistent `DATABASE_URL` and the selected model artifacts.
 
-**Deployment readiness: prototype/demo only, not production-ready for industrial use.** The repository has no authentication or authorization, no live sensor ingestion, no equipment-creation workflow, no production deployment configuration, and no database migration system. The upload endpoint also lacks a declared multipart dependency in the requirements file. Before any production or industrial deployment, address those operational gaps, secure and test the deployment environment, and validate models against representative real-world data and applicable safety requirements.
+**Readiness: prototype/demo only; not ready for industrial production.** There is no authentication or authorization, live sensor ingestion, equipment-creation workflow, production deployment configuration, or database migration system. The dataset is synthetic, and models have not been established as suitable for real industrial operation. Before production use, address these operational gaps and validate the system and models against representative real-world data and applicable safety requirements.
