@@ -75,10 +75,39 @@ if OVERALL_MODEL_NAME not in pipelines and pipelines:
     MODEL_VERSION_LABEL = f"{OVERALL_MODEL_NAME}@{MODEL_VERSION}"
 
 mode_pipelines = {}
-for _mode in FAILURE_MODES:
-    _p = _load_joblib(os.path.join(MODE_MODELS_DIR, _mode, f"logistic_{_mode}_pipeline.joblib"))
-    if _p is not None:
-        mode_pipelines[_mode] = _p
+mode_load_errors = {}
+
+
+def _load_failure_mode_pipelines():
+    loaded = {}
+    errors = {}
+    for mode in FAILURE_MODES:
+        path = os.path.join(MODE_MODELS_DIR, mode, f"logistic_{mode}_pipeline.joblib")
+        try:
+            pipeline = _load_joblib(path)
+        except Exception:
+            errors[mode] = "load_failed"
+            continue
+        if pipeline is None:
+            errors[mode] = "missing"
+            continue
+        loaded[mode] = pipeline
+    return loaded, errors
+
+
+def _mode_unavailable(mode: str, reason: str):
+    return HTTPException(
+        status_code=503,
+        detail={
+            "code": "failure_mode_prediction_unavailable",
+            "mode": mode,
+            "reason": reason,
+            "message": f"Prediction for failure mode {mode} is unavailable.",
+        },
+    )
+
+
+mode_pipelines, mode_load_errors = _load_failure_mode_pipelines()
 
 iso_pipeline = _load_joblib(os.path.join(ANOMALY_DIR, "isolation_forest_pipeline.joblib"))
 anomaly_threshold = ml_registry.load_anomaly_threshold()
@@ -218,15 +247,12 @@ def _run_failure_modes(X: pd.DataFrame):
     for mode in FAILURE_MODES:
         pipe = mode_pipelines.get(mode)
         if pipe is None:
-            results[mode] = FailureModeResponse(
-                mode=mode, predicted_class=0, probability=None, confusion_matrix=[]
-            )
-            continue
+            raise _mode_unavailable(mode, mode_load_errors.get(mode, "unavailable"))
         try:
             pred = int(pipe.predict(X)[0])
             prob = float(pipe.predict_proba(X)[:, 1][0]) if hasattr(pipe, "predict_proba") else None
         except Exception as exc:
-            raise HTTPException(status_code=500, detail=f"Failure-mode model failed for {mode}") from exc
+            raise _mode_unavailable(mode, "prediction_failed") from exc
         results[mode] = FailureModeResponse(
             mode=mode, predicted_class=pred, probability=prob, confusion_matrix=[]
         )
@@ -236,11 +262,14 @@ def _run_failure_modes(X: pd.DataFrame):
 def _top_failure_mode(X: pd.DataFrame):
     """Return (mode, probability) for the most likely failure mode."""
     best_mode, best_prob = None, None
-    for mode, pipe in mode_pipelines.items():
+    for mode in FAILURE_MODES:
+        pipe = mode_pipelines.get(mode)
+        if pipe is None:
+            raise _mode_unavailable(mode, mode_load_errors.get(mode, "unavailable"))
         try:
             prob = float(pipe.predict_proba(X)[:, 1][0])
-        except Exception:
-            continue
+        except Exception as exc:
+            raise _mode_unavailable(mode, "prediction_failed") from exc
         if best_prob is None or prob > best_prob:
             best_mode, best_prob = mode, prob
     return best_mode, best_prob

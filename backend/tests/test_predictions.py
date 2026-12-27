@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from main import app
+from routes import predictions
 
 client = TestClient(app)
 
@@ -63,6 +64,59 @@ def test_failure_modes_and_anomaly_use_deployed_models():
     assert a["anomaly_status"] in ("normal", "anomaly")
     overview = client.get("/api/ml/overview").json()
     assert a["threshold"] == overview["report"]["anomaly_detection"]["threshold"]
+
+
+def test_failure_modes_return_structured_unavailable_error_for_missing_model(monkeypatch):
+    available = predictions.mode_pipelines.copy()
+    available.pop("HDF", None)
+    monkeypatch.setattr(predictions, "mode_pipelines", available)
+    monkeypatch.setattr(predictions, "mode_load_errors", {"HDF": "missing"})
+
+    response = client.post(
+        "/api/predictions/failure-modes", json={**SENSOR, "product_type": "L"}
+    )
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == {
+        "code": "failure_mode_prediction_unavailable",
+        "mode": "HDF",
+        "reason": "missing",
+        "message": "Prediction for failure mode HDF is unavailable.",
+    }
+
+
+def test_failure_mode_loader_records_corrupt_model_without_stopping_startup(monkeypatch):
+    def model_exists(path):
+        return "logistic_TWF_pipeline.joblib" in path
+
+    def load_model(path):
+        if "logistic_TWF_pipeline.joblib" in path:
+            raise ValueError("corrupt model")
+        return None
+
+    monkeypatch.setattr(predictions.os.path, "exists", model_exists)
+    monkeypatch.setattr(predictions.joblib, "load", load_model)
+
+    loaded, errors = predictions._load_failure_mode_pipelines()
+
+    assert loaded == {}
+    assert errors == {
+        "TWF": "load_failed",
+        "HDF": "missing",
+        "PWF": "missing",
+        "OSF": "missing",
+        "RNF": "missing",
+    }
+
+    monkeypatch.setattr(predictions, "mode_pipelines", loaded)
+    monkeypatch.setattr(predictions, "mode_load_errors", errors)
+    response = client.post(
+        "/api/predictions/failure-modes", json={**SENSOR, "product_type": "L"}
+    )
+
+    assert response.status_code == 503
+    assert response.json()["detail"]["mode"] == "TWF"
+    assert response.json()["detail"]["reason"] == "load_failed"
 
 
 def test_combined_assessment_returns_all_sections():
