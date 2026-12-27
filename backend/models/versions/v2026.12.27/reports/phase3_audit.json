@@ -1,0 +1,93 @@
+{
+  "dataset_source": "https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset",
+  "dataset_status": "synthetic",
+  "dataset_path": "data\\raw\\ai4i2020.csv",
+  "dataset_sha256": "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e",
+  "total_records": 10000,
+  "columns": [
+    "UDI",
+    "Product ID",
+    "Type",
+    "Air temperature",
+    "Process temperature",
+    "Rotational speed",
+    "Torque",
+    "Tool wear",
+    "Machine failure",
+    "TWF",
+    "HDF",
+    "PWF",
+    "OSF",
+    "RNF"
+  ],
+  "missing_per_column": {
+    "UDI": 0,
+    "Product ID": 0,
+    "Type": 0,
+    "Air temperature": 0,
+    "Process temperature": 0,
+    "Rotational speed": 0,
+    "Torque": 0,
+    "Tool wear": 0,
+    "Machine failure": 0,
+    "TWF": 0,
+    "HDF": 0,
+    "PWF": 0,
+    "OSF": 0,
+    "RNF": 0
+  },
+  "duplicate_rows": 0,
+  "negative_or_invalid": {
+    "non_positive_rotational_speed": 0,
+    "negative_torque": 0,
+    "negative_tool_wear": 0,
+    "bad_type_values": 0
+  },
+  "dtypes": {
+    "UDI": "int64",
+    "Product ID": "object",
+    "Type": "object",
+    "Air temperature": "float64",
+    "Process temperature": "float64",
+    "Rotational speed": "int64",
+    "Torque": "float64",
+    "Tool wear": "int64",
+    "Machine failure": "int64",
+    "TWF": "int64",
+    "HDF": "int64",
+    "PWF": "int64",
+    "OSF": "int64",
+    "RNF": "int64"
+  },
+  "machine_failure_distribution": {
+    "0": 9661,
+    "1": 339
+  },
+  "failure_modes": {
+    "TWF": {
+      "0": 9954,
+      "1": 46
+    },
+    "HDF": {
+      "0": 9885,
+      "1": 115
+    },
+    "PWF": {
+      "0": 9905,
+      "1": 95
+    },
+    "OSF": {
+      "0": 9902,
+      "1": 98
+    },
+    "RNF": {
+      "0": 9981,
+      "1": 19
+    }
+  },
+  "machine_failure_imbalance": {
+    "positive": 339,
+    "negative": 9661,
+    "positive_rate": 0.0339
+  }
+}

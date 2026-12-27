@@ -1,0 +1,29 @@
+{
+  "model": "IsolationForest",
+  "contamination": "auto",
+  "fit_data": "training split, Machine failure == 0 only",
+  "fit_rows": 7729,
+  "threshold_rule": "5th percentile of score_samples on training normal rows",
+  "threshold": -0.565246,
+  "score_function": "score_samples (same scale for threshold and test)",
+  "test_rows": 2000,
+  "test_anomaly_count": 114,
+  "test_false_positive_rate": 0.0518,
+  "test_flagged_negative": 100,
+  "test_flagged_positive": 14,
+  "precision_vs_failure_label": 0.1228,
+  "recall_vs_failure_label": 0.2059,
+  "f1_vs_failure_label": 0.1538,
+  "confusion_matrix_vs_failure": [
+    [
+      1832,
+      100
+    ],
+    [
+      54,
+      14
+    ]
+  ],
+  "confusion_matrix_labels": "[[TN, FP], [FN, TP]]",
+  "note": "Anomaly detection is evaluated against the Machine Failure label for reference only. An anomaly is a deviation from normal operating data, not a confirmed failure."
+}

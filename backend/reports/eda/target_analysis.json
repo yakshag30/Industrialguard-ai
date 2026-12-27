@@ -1,0 +1,66 @@
+{
+  "Type": {
+    "positive_rate": 0.0339,
+    "positive_rate_by_feature": {
+      "H": 0.0209,
+      "L": 0.0392,
+      "M": 0.0277
+    },
+    "point_biserial_correlation": null
+  },
+  "Air temperature": {
+    "positive_rate": 0.0339,
+    "positive_rate_by_feature": {
+      "0": 0.0215,
+      "1": 0.0252,
+      "2": 0.0196,
+      "3": 0.032,
+      "4": 0.0723
+    },
+    "point_biserial_correlation": 0.0826
+  },
+  "Process temperature": {
+    "positive_rate": 0.0339,
+    "positive_rate_by_feature": {
+      "0": 0.0249,
+      "1": 0.0171,
+      "2": 0.0478,
+      "3": 0.0427,
+      "4": 0.039
+    },
+    "point_biserial_correlation": 0.0359
+  },
+  "Rotational speed": {
+    "positive_rate": 0.0339,
+    "positive_rate_by_feature": {
+      "0": 0.1216,
+      "1": 0.0144,
+      "2": 0.006,
+      "3": 0.0045,
+      "4": 0.0226
+    },
+    "point_biserial_correlation": -0.0442
+  },
+  "Torque": {
+    "positive_rate": 0.0339,
+    "positive_rate_by_feature": {
+      "0": 0.0235,
+      "1": 0.0045,
+      "2": 0.0059,
+      "3": 0.0217,
+      "4": 0.115
+    },
+    "point_biserial_correlation": 0.1913
+  },
+  "Tool wear": {
+    "positive_rate": 0.0339,
+    "positive_rate_by_feature": {
+      "0": 0.0237,
+      "1": 0.0209,
+      "2": 0.0233,
+      "3": 0.0215,
+      "4": 0.0814
+    },
+    "point_biserial_correlation": 0.1054
+  }
+}

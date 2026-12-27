@@ -1,0 +1,6 @@
+{
+  "threshold": -0.565246,
+  "score_function": "score_samples",
+  "trained_on": 7729,
+  "version": "v2026.12.27"
+}

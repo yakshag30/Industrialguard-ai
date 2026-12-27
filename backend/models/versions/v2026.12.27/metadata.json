@@ -1,0 +1,70 @@
+{
+  "model_version": "v2026.12.27",
+  "created_at": "2026-12-27T07:20:18.188212+00:00",
+  "random_seed": 42,
+  "dataset_path": "data\\raw\\ai4i2020.csv",
+  "dataset_sha256": "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e",
+  "dataset_status": "synthetic",
+  "split": {
+    "method": "train_test_split",
+    "test_size": 0.2,
+    "stratified_on": "Machine failure",
+    "random_state": 42,
+    "train_records": 8000,
+    "test_records": 2000,
+    "train_test_feature_overlap": 0,
+    "cv_folds": 5,
+    "cv_data": "training split only"
+  },
+  "features": {
+    "names_in_order": [
+      "Type",
+      "Air temperature",
+      "Process temperature",
+      "Rotational speed",
+      "Torque",
+      "Tool wear"
+    ],
+    "categorical": [
+      "Type"
+    ],
+    "numeric": [
+      "Air temperature",
+      "Process temperature",
+      "Rotational speed",
+      "Torque",
+      "Tool wear"
+    ],
+    "excluded_targets": [
+      "Machine failure",
+      "TWF",
+      "HDF",
+      "PWF",
+      "OSF",
+      "RNF"
+    ]
+  },
+  "preprocessing": {
+    "numeric": "StandardScaler",
+    "categorical": "OneHotEncoder(handle_unknown='ignore')",
+    "fit_on": "training split only (inside pipeline / CV folds)"
+  },
+  "pipelines": {
+    "overall_failure": [
+      "LogisticRegression",
+      "RandomForest",
+      "GradientBoosting",
+      "XGBoost"
+    ],
+    "failure_modes": [
+      "TWF",
+      "HDF",
+      "PWF",
+      "OSF",
+      "RNF"
+    ],
+    "anomaly_detection": [
+      "isolation_forest_pipeline.joblib"
+    ]
+  }
+}

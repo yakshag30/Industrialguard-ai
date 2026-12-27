@@ -1,0 +1,102 @@
+{
+  "TWF": {
+    "accuracy": 0.9015,
+    "precision": 0.0437,
+    "recall": 1.0,
+    "f1": 0.0837,
+    "positive_samples": 46,
+    "negative_samples": -10046,
+    "roc_auc": 0.9689,
+    "pr_auc": 0.1156,
+    "confusion_matrix": [
+      [
+        1794,
+        197
+      ],
+      [
+        0,
+        9
+      ]
+    ]
+  },
+  "HDF": {
+    "accuracy": 0.976,
+    "precision": 0.3239,
+    "recall": 1.0,
+    "f1": 0.4894,
+    "positive_samples": 115,
+    "negative_samples": -10115,
+    "roc_auc": 0.9965,
+    "pr_auc": 0.8178,
+    "confusion_matrix": [
+      [
+        1929,
+        48
+      ],
+      [
+        0,
+        23
+      ]
+    ]
+  },
+  "PWF": {
+    "accuracy": 0.9775,
+    "precision": 0.2969,
+    "recall": 1.0,
+    "f1": 0.4578,
+    "positive_samples": 95,
+    "negative_samples": -10095,
+    "roc_auc": 0.9978,
+    "pr_auc": 0.8035,
+    "confusion_matrix": [
+      [
+        1936,
+        45
+      ],
+      [
+        0,
+        19
+      ]
+    ]
+  },
+  "OSF": {
+    "accuracy": 0.9865,
+    "precision": 0.4255,
+    "recall": 1.0,
+    "f1": 0.597,
+    "positive_samples": 98,
+    "negative_samples": -10098,
+    "roc_auc": 0.9999,
+    "pr_auc": 0.9868,
+    "confusion_matrix": [
+      [
+        1953,
+        27
+      ],
+      [
+        0,
+        20
+      ]
+    ]
+  },
+  "RNF": {
+    "accuracy": 0.62,
+    "precision": 0.0039,
+    "recall": 0.75,
+    "f1": 0.0078,
+    "positive_samples": 19,
+    "negative_samples": -10019,
+    "roc_auc": 0.7614,
+    "pr_auc": 0.0186,
+    "confusion_matrix": [
+      [
+        1237,
+        759
+      ],
+      [
+        1,
+        3
+      ]
+    ]
+  }
+}

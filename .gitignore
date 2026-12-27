@@ -1,0 +1,40 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Logs
+logs/
+*.log
+
+# Editor and tool folders
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+.cloud-attachments/
+.freebuff/
+
+# Root-level audit screenshots and raw dataset copies
+# (the dataset used by the code is data/raw/ai4i2020.csv)
+/audit-*.png
+/ai4i2020.csv
+/ai4i2020_dataset.zip

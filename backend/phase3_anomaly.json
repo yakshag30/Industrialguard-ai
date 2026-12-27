@@ -1,0 +1,18 @@
+{
+  "contamination": "auto",
+  "precision_vs_failure_label": 0.0,
+  "recall_vs_failure_label": 0.0,
+  "f1_vs_failure_label": 0.0,
+  "threshold": -0.575131,
+  "confusion_matrix_vs_failure": [
+    [
+      1932,
+      0
+    ],
+    [
+      68,
+      0
+    ]
+  ],
+  "note": "Anomaly detection evaluated against Machine Failure label for reference only; anomalies are not guaranteed to be failures."
+}

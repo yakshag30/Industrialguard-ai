@@ -1,0 +1,486 @@
+{
+  "model_version": "v2026.12.27",
+  "dataset_sha256": "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e",
+  "audit": {
+    "dataset_source": "https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset",
+    "dataset_status": "synthetic",
+    "dataset_path": "data\\raw\\ai4i2020.csv",
+    "dataset_sha256": "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e",
+    "total_records": 10000,
+    "columns": [
+      "UDI",
+      "Product ID",
+      "Type",
+      "Air temperature",
+      "Process temperature",
+      "Rotational speed",
+      "Torque",
+      "Tool wear",
+      "Machine failure",
+      "TWF",
+      "HDF",
+      "PWF",
+      "OSF",
+      "RNF"
+    ],
+    "missing_per_column": {
+      "UDI": 0,
+      "Product ID": 0,
+      "Type": 0,
+      "Air temperature": 0,
+      "Process temperature": 0,
+      "Rotational speed": 0,
+      "Torque": 0,
+      "Tool wear": 0,
+      "Machine failure": 0,
+      "TWF": 0,
+      "HDF": 0,
+      "PWF": 0,
+      "OSF": 0,
+      "RNF": 0
+    },
+    "duplicate_rows": 0,
+    "negative_or_invalid": {
+      "non_positive_rotational_speed": 0,
+      "negative_torque": 0,
+      "negative_tool_wear": 0,
+      "bad_type_values": 0
+    },
+    "dtypes": {
+      "UDI": "int64",
+      "Product ID": "object",
+      "Type": "object",
+      "Air temperature": "float64",
+      "Process temperature": "float64",
+      "Rotational speed": "int64",
+      "Torque": "float64",
+      "Tool wear": "int64",
+      "Machine failure": "int64",
+      "TWF": "int64",
+      "HDF": "int64",
+      "PWF": "int64",
+      "OSF": "int64",
+      "RNF": "int64"
+    },
+    "machine_failure_distribution": {
+      "0": 9661,
+      "1": 339
+    },
+    "failure_modes": {
+      "TWF": {
+        "0": 9954,
+        "1": 46
+      },
+      "HDF": {
+        "0": 9885,
+        "1": 115
+      },
+      "PWF": {
+        "0": 9905,
+        "1": 95
+      },
+      "OSF": {
+        "0": 9902,
+        "1": 98
+      },
+      "RNF": {
+        "0": 9981,
+        "1": 19
+      }
+    },
+    "machine_failure_imbalance": {
+      "positive": 339,
+      "negative": 9661,
+      "positive_rate": 0.0339
+    }
+  },
+  "model_comparison": {
+    "LogisticRegression": {
+      "accuracy": 0.8245,
+      "precision": 0.1418,
+      "recall": 0.8235,
+      "f1": 0.2419,
+      "roc_auc": 0.907,
+      "pr_auc": 0.3818,
+      "confusion_matrix": [
+        [
+          1593,
+          339
+        ],
+        [
+          12,
+          56
+        ]
+      ],
+      "confusion_matrix_labels": "[[TN, FP], [FN, TP]]",
+      "true_positives": 56,
+      "true_negatives": 1593,
+      "false_positives": 339,
+      "false_negatives": 12,
+      "test_support": {
+        "class_0": 1932,
+        "class_1": 68
+      },
+      "cv_roc_auc_mean": 0.8965,
+      "cv_roc_auc_std": 0.0156,
+      "cv_folds": 5,
+      "cv_scoring": "roc_auc",
+      "cv_data": "training split only",
+      "permutation_importance": {
+        "Type": 0.002,
+        "Air temperature": 0.1026,
+        "Process temperature": 0.0973,
+        "Rotational speed": 0.1085,
+        "Torque": 0.1355,
+        "Tool wear": 0.0016
+      }
+    },
+    "RandomForest": {
+      "accuracy": 0.979,
+      "precision": 0.9062,
+      "recall": 0.4265,
+      "f1": 0.58,
+      "roc_auc": 0.9636,
+      "pr_auc": 0.772,
+      "confusion_matrix": [
+        [
+          1929,
+          3
+        ],
+        [
+          39,
+          29
+        ]
+      ],
+      "confusion_matrix_labels": "[[TN, FP], [FN, TP]]",
+      "true_positives": 29,
+      "true_negatives": 1929,
+      "false_positives": 3,
+      "false_negatives": 39,
+      "test_support": {
+        "class_0": 1932,
+        "class_1": 68
+      },
+      "cv_roc_auc_mean": 0.9643,
+      "cv_roc_auc_std": 0.014,
+      "cv_folds": 5,
+      "cv_scoring": "roc_auc",
+      "cv_data": "training split only",
+      "permutation_importance": {
+        "Type": 0.0014,
+        "Air temperature": 0.0082,
+        "Process temperature": 0.006,
+        "Rotational speed": 0.0131,
+        "Torque": 0.0137,
+        "Tool wear": 0.0065
+      }
+    },
+    "GradientBoosting": {
+      "accuracy": 0.9855,
+      "precision": 0.8824,
+      "recall": 0.6618,
+      "f1": 0.7563,
+      "roc_auc": 0.9697,
+      "pr_auc": 0.8014,
+      "confusion_matrix": [
+        [
+          1926,
+          6
+        ],
+        [
+          23,
+          45
+        ]
+      ],
+      "confusion_matrix_labels": "[[TN, FP], [FN, TP]]",
+      "true_positives": 45,
+      "true_negatives": 1926,
+      "false_positives": 6,
+      "false_negatives": 23,
+      "test_support": {
+        "class_0": 1932,
+        "class_1": 68
+      },
+      "cv_roc_auc_mean": 0.9733,
+      "cv_roc_auc_std": 0.0105,
+      "cv_folds": 5,
+      "cv_scoring": "roc_auc",
+      "cv_data": "training split only",
+      "permutation_importance": {
+        "Type": 0.0008,
+        "Air temperature": 0.0257,
+        "Process temperature": 0.0105,
+        "Rotational speed": 0.0243,
+        "Torque": 0.039,
+        "Tool wear": 0.0112
+      }
+    },
+    "XGBoost": {
+      "accuracy": 0.986,
+      "precision": 0.8846,
+      "recall": 0.6765,
+      "f1": 0.7667,
+      "roc_auc": 0.9678,
+      "pr_auc": 0.8202,
+      "confusion_matrix": [
+        [
+          1926,
+          6
+        ],
+        [
+          22,
+          46
+        ]
+      ],
+      "confusion_matrix_labels": "[[TN, FP], [FN, TP]]",
+      "true_positives": 46,
+      "true_negatives": 1926,
+      "false_positives": 6,
+      "false_negatives": 22,
+      "test_support": {
+        "class_0": 1932,
+        "class_1": 68
+      },
+      "cv_roc_auc_mean": 0.9645,
+      "cv_roc_auc_std": 0.0139,
+      "cv_folds": 5,
+      "cv_scoring": "roc_auc",
+      "cv_data": "training split only",
+      "permutation_importance": {
+        "Type": 0.0027,
+        "Air temperature": 0.0252,
+        "Process temperature": 0.0121,
+        "Rotational speed": 0.0213,
+        "Torque": 0.0287,
+        "Tool wear": 0.0132
+      }
+    }
+  },
+  "failure_mode_classification": {
+    "TWF": {
+      "accuracy": 0.9105,
+      "precision": 0.0481,
+      "recall": 0.9,
+      "f1": 0.0914,
+      "roc_auc": 0.9552,
+      "pr_auc": 0.1923,
+      "confusion_matrix": [
+        [
+          1812,
+          178
+        ],
+        [
+          1,
+          9
+        ]
+      ],
+      "confusion_matrix_labels": "[[TN, FP], [FN, TP]]",
+      "true_positives": 9,
+      "true_negatives": 1812,
+      "false_positives": 178,
+      "false_negatives": 1,
+      "train_positive_samples": 36,
+      "train_negative_samples": 7964,
+      "test_positive_samples": 10,
+      "test_negative_samples": 1990,
+      "positive_samples": 46,
+      "negative_samples": 9954,
+      "note": "Failure modes are not mutually exclusive. Each mode is a separate binary model."
+    },
+    "HDF": {
+      "accuracy": 0.967,
+      "precision": 0.3053,
+      "recall": 1.0,
+      "f1": 0.4677,
+      "roc_auc": 0.9952,
+      "pr_auc": 0.7106,
+      "confusion_matrix": [
+        [
+          1905,
+          66
+        ],
+        [
+          0,
+          29
+        ]
+      ],
+      "confusion_matrix_labels": "[[TN, FP], [FN, TP]]",
+      "true_positives": 29,
+      "true_negatives": 1905,
+      "false_positives": 66,
+      "false_negatives": 0,
+      "train_positive_samples": 86,
+      "train_negative_samples": 7914,
+      "test_positive_samples": 29,
+      "test_negative_samples": 1971,
+      "positive_samples": 115,
+      "negative_samples": 9885,
+      "note": "Failure modes are not mutually exclusive. Each mode is a separate binary model."
+    },
+    "PWF": {
+      "accuracy": 0.985,
+      "precision": 0.3023,
+      "recall": 1.0,
+      "f1": 0.4643,
+      "roc_auc": 0.9986,
+      "pr_auc": 0.8209,
+      "confusion_matrix": [
+        [
+          1957,
+          30
+        ],
+        [
+          0,
+          13
+        ]
+      ],
+      "confusion_matrix_labels": "[[TN, FP], [FN, TP]]",
+      "true_positives": 13,
+      "true_negatives": 1957,
+      "false_positives": 30,
+      "false_negatives": 0,
+      "train_positive_samples": 82,
+      "train_negative_samples": 7918,
+      "test_positive_samples": 13,
+      "test_negative_samples": 1987,
+      "positive_samples": 95,
+      "negative_samples": 9905,
+      "note": "Failure modes are not mutually exclusive. Each mode is a separate binary model."
+    },
+    "OSF": {
+      "accuracy": 0.985,
+      "precision": 0.3478,
+      "recall": 1.0,
+      "f1": 0.5161,
+      "roc_auc": 0.9999,
+      "pr_auc": 0.9924,
+      "confusion_matrix": [
+        [
+          1954,
+          30
+        ],
+        [
+          0,
+          16
+        ]
+      ],
+      "confusion_matrix_labels": "[[TN, FP], [FN, TP]]",
+      "true_positives": 16,
+      "true_negatives": 1954,
+      "false_positives": 30,
+      "false_negatives": 0,
+      "train_positive_samples": 82,
+      "train_negative_samples": 7918,
+      "test_positive_samples": 16,
+      "test_negative_samples": 1984,
+      "positive_samples": 98,
+      "negative_samples": 9902,
+      "note": "Failure modes are not mutually exclusive. Each mode is a separate binary model."
+    },
+    "RNF": {
+      "accuracy": 0.678,
+      "precision": 0.0046,
+      "recall": 0.75,
+      "f1": 0.0092,
+      "roc_auc": 0.6655,
+      "pr_auc": 0.0079,
+      "confusion_matrix": [
+        [
+          1353,
+          643
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "confusion_matrix_labels": "[[TN, FP], [FN, TP]]",
+      "true_positives": 3,
+      "true_negatives": 1353,
+      "false_positives": 643,
+      "false_negatives": 1,
+      "train_positive_samples": 15,
+      "train_negative_samples": 7985,
+      "test_positive_samples": 4,
+      "test_negative_samples": 1996,
+      "positive_samples": 19,
+      "negative_samples": 9981,
+      "note": "Failure modes are not mutually exclusive. Each mode is a separate binary model."
+    }
+  },
+  "anomaly_detection": {
+    "model": "IsolationForest",
+    "contamination": "auto",
+    "fit_data": "training split, Machine failure == 0 only",
+    "fit_rows": 7729,
+    "threshold_rule": "5th percentile of score_samples on training normal rows",
+    "threshold": -0.565246,
+    "score_function": "score_samples (same scale for threshold and test)",
+    "test_rows": 2000,
+    "test_anomaly_count": 114,
+    "test_false_positive_rate": 0.0518,
+    "test_flagged_negative": 100,
+    "test_flagged_positive": 14,
+    "precision_vs_failure_label": 0.1228,
+    "recall_vs_failure_label": 0.2059,
+    "f1_vs_failure_label": 0.1538,
+    "confusion_matrix_vs_failure": [
+      [
+        1832,
+        100
+      ],
+      [
+        54,
+        14
+      ]
+    ],
+    "confusion_matrix_labels": "[[TN, FP], [FN, TP]]",
+    "note": "Anomaly detection is evaluated against the Machine Failure label for reference only. An anomaly is a deviation from normal operating data, not a confirmed failure."
+  },
+  "seed": 42,
+  "train_test_split": {
+    "test_size": 0.2,
+    "random_state": 42,
+    "stratified_on": "Machine failure",
+    "train_records": 8000,
+    "test_records": 2000,
+    "train_test_feature_overlap": 0
+  },
+  "features_used": [
+    "Type",
+    "Air temperature",
+    "Process temperature",
+    "Rotational speed",
+    "Torque",
+    "Tool wear"
+  ],
+  "excluded_targets": [
+    "Machine failure",
+    "TWF",
+    "HDF",
+    "PWF",
+    "OSF",
+    "RNF"
+  ],
+  "preprocessing": {
+    "numeric": [
+      "Air temperature",
+      "Process temperature",
+      "Rotational speed",
+      "Torque",
+      "Tool wear"
+    ],
+    "categorical": [
+      "Type"
+    ],
+    "scaler": "StandardScaler",
+    "encoder": "OneHotEncoder",
+    "fit_on": "training split only"
+  },
+  "cv": {
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42,
+    "data": "training split only"
+  }
+}

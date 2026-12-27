@@ -1,0 +1,77 @@
+{
+  "total_records": 10000,
+  "columns": [
+    "Type",
+    "Air temperature",
+    "Process temperature",
+    "Rotational speed",
+    "Torque",
+    "Tool wear",
+    "Machine failure",
+    "TWF",
+    "HDF",
+    "PWF",
+    "OSF",
+    "RNF"
+  ],
+  "machine_failure_distribution": {
+    "0": 9661,
+    "1": 339
+  },
+  "failure_modes": {
+    "TWF": {
+      "0": 9954,
+      "1": 46
+    },
+    "HDF": {
+      "0": 9885,
+      "1": 115
+    },
+    "PWF": {
+      "0": 9905,
+      "1": 95
+    },
+    "OSF": {
+      "0": 9902,
+      "1": 98
+    },
+    "RNF": {
+      "0": 9981,
+      "1": 19
+    }
+  },
+  "duplicate_rows": 0,
+  "missing_per_column": {
+    "Type": 0,
+    "Air temperature": 0,
+    "Process temperature": 0,
+    "Rotational speed": 0,
+    "Torque": 0,
+    "Tool wear": 0,
+    "Machine failure": 0,
+    "TWF": 0,
+    "HDF": 0,
+    "PWF": 0,
+    "OSF": 0,
+    "RNF": 0
+  },
+  "dtypes": {
+    "Type": "object",
+    "Air temperature": "float64",
+    "Process temperature": "float64",
+    "Rotational speed": "int64",
+    "Torque": "float64",
+    "Tool wear": "int64",
+    "Machine failure": "int64",
+    "TWF": "int64",
+    "HDF": "int64",
+    "PWF": "int64",
+    "OSF": "int64",
+    "RNF": "int64"
+  },
+  "machine_failure_imbalance": {
+    "positive": 339,
+    "negative": 9661,
+    "positve_rate": 0.0339
+  }
+}
